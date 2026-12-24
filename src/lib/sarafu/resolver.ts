@@ -229,8 +229,9 @@ export async function upsertENS(
 /**
  * Resolves ENS name to address
  *
- * Sarafu names are looked up in the Sarafu resolver API. All other names are
- * resolved on Ethereum mainnet through the ENS Universal Resolver.
+ * Sarafu names, and input without a dot, are looked up in the Sarafu resolver
+ * API. All other names are resolved on Ethereum mainnet through the ENS
+ * Universal Resolver.
  *
  * @param params - ENS name to resolve
  * @returns Promise resolving to resolution result or null if not found
@@ -241,7 +242,10 @@ export async function getAddressFromENS(
   validateEnvironment();
 
   try {
-    if (!params.ensName.toLowerCase().endsWith(SARAFU_ENS_SUFFIX)) {
+    if (
+      params.ensName.includes(".") &&
+      !params.ensName.toLowerCase().endsWith(SARAFU_ENS_SUFFIX)
+    ) {
       const address = await mainnetPublicClient.getEnsAddress({
         name: normalize(params.ensName),
       });

@@ -41,6 +41,17 @@ describe("getAddressFromENS", () => {
     expect(getEnsAddress).not.toHaveBeenCalled();
   });
 
+  it("leaves input without a dot to the Sarafu resolver API", async () => {
+    mockFetch.mockResolvedValueOnce({
+      json: () => Promise.resolve({ ok: true, result: { address } }),
+    });
+
+    await expect(
+      getAddressFromENS({ ensName: address.slice(2) })
+    ).resolves.toEqual({ address });
+    expect(getEnsAddress).not.toHaveBeenCalled();
+  });
+
   it("resolves other names through ENS on mainnet", async () => {
     getEnsAddress.mockResolvedValueOnce(address);
 
