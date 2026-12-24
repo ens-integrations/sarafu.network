@@ -1,5 +1,5 @@
 import { createPublicClient, fallback, http } from "viem";
-import { celo } from "wagmi/chains";
+import { celo, mainnet } from "wagmi/chains";
 
 export const defaultReceiptOptions = {
   confirmations: 1,
@@ -19,6 +19,15 @@ export const celoTransport = fallback([
 export const publicClient = createPublicClient({
   chain: celo,
   transport: celoTransport,
+});
+
+// ENS resolution always starts on Ethereum mainnet
+export const mainnetPublicClient = createPublicClient({
+  chain: mainnet,
+  transport: fallback([
+    http("https://ethereum-rpc.publicnode.com"),
+    http("https://cloudflare-eth.com"),
+  ]),
 });
 
 // This CeloChain type will now also be based on our specific celo object

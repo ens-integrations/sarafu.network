@@ -1,6 +1,11 @@
 import { isAddress, type Address } from "viem";
+import { normalize } from "viem/ens";
+import { mainnetPublicClient } from "~/config/viem.config.server";
 import { env } from "~/env";
 import { trpc } from "../trpc";
+
+// Names under this suffix are issued by, and looked up in, the Sarafu resolver
+const SARAFU_ENS_SUFFIX = ".sarafu.eth";
 
 /**
  * Base API response structure
@@ -222,9 +227,12 @@ export async function upsertENS(
 }
 
 /**
- * Resolves ENS name to address or address to ENS name
+ * Resolves ENS name to address
  *
- * @param params - Either address or ENS name to resolve
+ * Sarafu names are looked up in the Sarafu resolver API. All other names are
+ * resolved on Ethereum mainnet through the ENS Universal Resolver.
+ *
+ * @param params - ENS name to resolve
  * @returns Promise resolving to resolution result or null if not found
  */
 export async function getAddressFromENS(
@@ -233,6 +241,13 @@ export async function getAddressFromENS(
   validateEnvironment();
 
   try {
+    if (!params.ensName.toLowerCase().endsWith(SARAFU_ENS_SUFFIX)) {
+      const address = await mainnetPublicClient.getEnsAddress({
+        name: normalize(params.ensName),
+      });
+      return address ? { address } : null;
+    }
+
     const endpoint = `/api/v1/resolve/${params.ensName}`;
     const url = `${env.SARAFU_RESOLVER_API_URL}${endpoint}`;
     const response = await fetch(url, {
